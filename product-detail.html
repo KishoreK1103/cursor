@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Detail - ClothStore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* FIXED Z-INDEX STYLES FOR ZOOM FUNCTIONALITY */
+        .image-zoom-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: visible; /* Changed from hidden to visible */
+            background: #f9f9f9;
+        }
+
+        .main-product-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* Zoom Lens */
+        .zoom-lens {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 2px solid #ff6b6b;
+            border-radius: 50%;
+            background: rgba(255, 107, 107, 0.1);
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+        }
+
+        /* ZOOM RESULT - FIXED Z-INDEX AND POSITIONING */
+        .zoom-result {
+            position: fixed; /* Use fixed positioning to ensure it's on top */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            border: 3px solid #333;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            display: none;
+            background-repeat: no-repeat;
+            z-index: 999999; /* Extremely high z-index */
+            pointer-events: none;
+        }
+
+        /* Alternative positioning for very large screens */
+        @media (min-width: 1600px) {
+            .zoom-result {
+                position: absolute;
+                top: 0;
+                left: 110%; /* Position to the right */
+                transform: none;
+                width: 350px;
+                height: 350px;
+            }
+        }
+
+        /* For medium to large screens, position to the left */
+        @media (max-width: 1599px) and (min-width: 1200px) {
+            .zoom-result {
+                position: absolute;
+                top: 0;
+                left: -370px; /* Position to the left */
+                transform: none;
+                width: 350px;
+                height: 350px;
+            }
+        }
+
+        /* Hide zoom on smaller screens */
+        @media (max-width: 768px) {
+            .zoom-result, .zoom-lens {
+                display: none !important;
+            }
+        }
+
+        /* Backdrop for better visual separation */
+        .zoom-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: 999998; /* Just below zoom result */
+            display: none;
+            pointer-events: none;
+        }
+
+        /* Ensure other sections have much lower z-index */
+        .product-info-section {
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .purchase-section {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        /* Basic styling */
+        .product-detail-container {
+            padding: 20px 0;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .product-image-section {
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+            padding: 20px;
+        }
+
+        .product-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .rating-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .rating-stars {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .star {
+            color: #ffa500;
+            font-size: 14px;
+        }
+
+        .current-price {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin-right: 15px;
+        }
+
+        .original-price {
+            font-size: 1.2rem;
+            color: #666;
+            text-decoration: line-through;
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #333;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn-warning {
+            background-color: #ffc107;
+            border-color: #ffc107;
+            color: #000;
+        }
+
+        .btn-primary {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+    </style>
+</head>
+<body>
+    <!-- Zoom backdrop for better visual effect -->
+    <div class="zoom-backdrop" id="zoom-backdrop"></div>
+    
+    <!-- Product Detail Section -->
+    <div class="container-fluid" style="max-width: 1400px;">
+        <div id="product-detail">
+            <!-- Product will be rendered here -->
+            <div class="product-detail-container">
+                <div class="row g-0">
+                    <!-- Product Image Section -->
+                    <div class="col-lg-6">
+                        <div class="product-image-section">
+                            <div class="image-zoom-container" id="image-zoom-container">
+                                <img src="https://picsum.photos/600/600?random=1"
+                                     alt="Sample Product"
+                                     class="main-product-image"
+                                     id="main-product-image">
+                                <div class="zoom-lens" id="zoom-lens"></div>
+                                <div class="zoom-result" id="zoom-result"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Product Info Section -->
+                    <div class="col-lg-4">
+                        <div class="product-info-section">
+                            <h1 class="product-title">Sample Product</h1>
+                            <p class="product-subtitle">Fashionably Traditional, Comfortably Chic: Embrace Fashion with Our Ethnic Sets</p>
+                            
+                            <div class="rating-section">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star star"></i>
+                                    <i class="fas fa-star star"></i>
+                                    <i class="fas fa-star star"></i>
+                                    <i class="fas fa-star star"></i>
+                                    <i class="far fa-star star"></i>
+                                    <span style="margin-left: 8px; font-size: 14px; color: #333;">4.2</span>
+                                </div>
+                                <a href="#" class="rating-text">234 ratings</a>
+                            </div>
+                            
+                            <div class="social-proof" style="background: #e8f5e8; color: #2e7d32; padding: 8px 12px; border-radius: 4px; font-size: 14px; margin-bottom: 20px; display: inline-block;">600+ bought in past month</div>
+                            
+                            <div class="price-section">
+                                <div style="background: #ff6b6b; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; display: inline-block; margin-bottom: 10px;">Limited time deal</div>
+                                <div>
+                                    <span style="background: #ff6b6b; color: white; padding: 4px 8px; border-radius: 4px; font-size: 14px; font-weight: bold; margin-right: 10px;">-25%</span>
+                                    <span class="current-price">₹1,299</span>
+                                    <span class="original-price">M.R.P: ₹1,732</span>
+                                </div>
+                                <div style="font-size: 12px; color: #666; margin-top: 5px;">Inclusive of all taxes</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Purchase Section -->
+                    <div class="col-lg-2">
+                        <div class="purchase-section">
+                            <div style="font-size: 2.5rem; font-weight: bold; color: #333; margin-bottom: 15px;">₹1,299<sup style="font-size: 1rem;">00</sup></div>
+                            
+                            <div style="margin-bottom: 15px; font-size: 14px; line-height: 1.4;">
+                                <div><strong>FREE delivery</strong> <span style="font-weight: bold;">Thursday, 24 July</span>. Order within <span style="color: #0066cc;">10 hrs 12 mins.</span> <a href="#" style="color: #0066cc;">Details</a></div>
+                            </div>
+
+                            <div style="color: #28a745; font-weight: 600; margin-bottom: 15px;">In stock</div>
+                            
+                            <div style="font-size: 14px; color: #666; margin-bottom: 15px;">
+                                Ships from <strong>Cloth Shop</strong><br>
+                                Sold by <strong>Cocoblu Retail</strong><br>
+                                Payment <strong>Secure transaction</strong>
+                            </div>
+
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <button class="btn btn-warning" onclick="addToCart()">Add to Cart</button>
+                                <button class="btn btn-primary" onclick="buyNow()">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced zoom functionality with proper z-index handling
+        function initImageZoom() {
+            const container = document.getElementById('image-zoom-container');
+            const img = document.getElementById('main-product-image');
+            const lens = document.getElementById('zoom-lens');
+            const result = document.getElementById('zoom-result');
+            const backdrop = document.getElementById('zoom-backdrop');
+            
+            if (!container || !img || !lens || !result) return;
+
+            container.addEventListener('mouseenter', function() {
+                // Ensure zoom elements are properly positioned on mouse enter
+                lens.style.display = 'none';
+                result.style.display = 'none';
+                if (backdrop) backdrop.style.display = 'none';
+            });
+
+            container.addEventListener('mousemove', function(e) {
+                const rect = container.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Position lens
+                const lensWidth = lens.offsetWidth;
+                const lensHeight = lens.offsetHeight;
+                
+                let lensX = x - lensWidth / 2;
+                let lensY = y - lensHeight / 2;
+                
+                // Keep lens within image bounds
+                if (lensX < 0) lensX = 0;
+                if (lensY < 0) lensY = 0;
+                if (lensX > container.offsetWidth - lensWidth) lensX = container.offsetWidth - lensWidth;
+                if (lensY > container.offsetHeight - lensHeight) lensY = container.offsetHeight - lensHeight;
+                
+                lens.style.left = lensX + 'px';
+                lens.style.top = lensY + 'px';
+                lens.style.display = 'block';
+                
+                // Show zoomed result and backdrop
+                result.style.display = 'block';
+                if (backdrop && window.innerWidth > 768) {
+                    backdrop.style.display = 'block';
+                }
+                
+                // Calculate zoom position
+                const zoomX = (lensX / container.offsetWidth) * 100;
+                const zoomY = (lensY / container.offsetHeight) * 100;
+                
+                result.style.backgroundImage = `url(${img.src})`;
+                result.style.backgroundSize = `${container.offsetWidth * 2.5}px ${container.offsetHeight * 2.5}px`;
+                result.style.backgroundPosition = `-${zoomX * 2.5}% -${zoomY * 2.5}%`;
+                
+                // Force z-index update
+                result.style.zIndex = '999999';
+                if (backdrop) backdrop.style.zIndex = '999998';
+            });
+
+            container.addEventListener('mouseleave', function() {
+                lens.style.display = 'none';
+                result.style.display = 'none';
+                if (backdrop) backdrop.style.display = 'none';
+            });
+
+            // Add escape key to close zoom
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    lens.style.display = 'none';
+                    result.style.display = 'none';
+                    if (backdrop) backdrop.style.display = 'none';
+                }
+            });
+        }
+
+        function addToCart() {
+            alert('Added to cart! (Zoom should work properly now)');
+        }
+
+        function buyNow() {
+            alert('Proceeding to checkout!');
+        }
+
+        // Initialize zoom when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initImageZoom();
+        });
+
+        // Also initialize immediately in case DOM is already ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initImageZoom);
+        } else {
+            initImageZoom();
+        }
+    </script>
+</body>
+</html>
