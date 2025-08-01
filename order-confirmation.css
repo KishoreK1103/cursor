@@ -1,0 +1,364 @@
+/* Order Confirmation Page Styles */
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.my-5 {
+    margin-top: 3rem;
+    margin-bottom: 3rem;
+}
+
+/* Main confirmation card */
+.card {
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border: none;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.card-body {
+    padding: 3rem 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    position: relative;
+}
+
+.card-body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="white" opacity="0.1"/><circle cx="80" cy="40" r="1" fill="white" opacity="0.1"/><circle cx="40" cy="80" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* Success icon */
+.success-icon {
+    font-size: 4rem;
+    color: #4cd137;
+    margin-bottom: 1rem;
+    animation: bounceIn 1s ease-out;
+    text-shadow: 0 4px 8px rgba(76, 209, 55, 0.3);
+}
+
+@keyframes bounceIn {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Headings */
+.card-body h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.card-body h3 {
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.text-success {
+    color: #4cd137 !important;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem;
+}
+
+/* Lead text */
+.lead {
+    font-size: 1.2rem;
+    font-weight: 300;
+    margin-bottom: 2rem;
+    opacity: 0.95;
+    line-height: 1.6;
+}
+
+.lead #order-id {
+    font-weight: 600;
+    color: #ffd700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Button styles */
+.mt-4 {
+    margin-top: 2rem;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 30px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #007bff, #0056b3);
+    color: white;
+    border-color: #007bff;
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(45deg, #0056b3, #004085);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+}
+
+.btn-outline-primary {
+    background: transparent;
+    color: white;
+    border-color: white;
+}
+
+.btn-outline-primary:hover {
+    background: white;
+    color: #007bff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+}
+
+.me-2 {
+    margin-right: 1rem;
+}
+
+/* Order details section */
+.order-details {
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    border-left: 5px solid #007bff;
+    margin-top: 2rem;
+    position: relative;
+}
+
+.order-details::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #007bff20, transparent);
+    border-radius: 0 15px 0 100px;
+}
+
+.order-details h4 {
+    color: #333;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #f8f9fa;
+    position: relative;
+}
+
+.order-details h4::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 50px;
+    height: 2px;
+    background: linear-gradient(45deg, #007bff, #0056b3);
+}
+
+.order-details p {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #555;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.order-details p:last-child {
+    border-bottom: none;
+}
+
+.order-details p strong {
+    color: #333;
+    font-weight: 600;
+    min-width: 150px;
+}
+
+.order-details span {
+    font-weight: 500;
+    color: #666;
+}
+
+#order-id-summary {
+    font-family: 'Courier New', monospace;
+    background: #f8f9fa;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: #007bff;
+}
+
+#order-date {
+    color: #666;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+    
+    .card-body {
+        padding: 2rem 1.5rem;
+    }
+    
+    .card-body h1 {
+        font-size: 2rem;
+    }
+    
+    .card-body h3 {
+        font-size: 1.3rem;
+    }
+    
+    .lead {
+        font-size: 1.1rem;
+    }
+    
+    .btn {
+        display: block;
+        margin: 0.5rem 0;
+        width: 100%;
+    }
+    
+    .me-2 {
+        margin-right: 0;
+    }
+    
+    .order-details {
+        padding: 1.5rem;
+    }
+    
+    .order-details p {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .order-details p strong {
+        min-width: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .success-icon {
+        font-size: 3rem;
+    }
+    
+    .card-body h1 {
+        font-size: 1.8rem;
+    }
+    
+    .card-body h3 {
+        font-size: 1.2rem;
+    }
+    
+    .order-details h4 {
+        font-size: 1.3rem;
+    }
+}
+
+/* Animation for order details */
+.order-details {
+    animation: slideInUp 0.8s ease-out 0.3s both;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Focus states for accessibility */
+.btn:focus {
+    outline: 3px solid rgba(0, 123, 255, 0.3);
+    outline-offset: 2px;
+}
+
+/* Print styles */
+@media print {
+    .card-body {
+        background: white !important;
+        color: black !important;
+    }
+    
+    .btn {
+        display: none;
+    }
+    
+    .order-details {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}
